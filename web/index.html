@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADB Storage Cleaner · 可视化清理审批台</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== VIEW 1: HOME / DEVICE CONNECTION CENTER ==================== -->
+    <div id="homeView">
+      <header class="topbar">
+        <div class="brand-row">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2.5"></rect>
+              <path d="M9 17h6"></path>
+              <path d="M9 7l2 2 4-4"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>ADB 存储清理工具 · 设备中心</h1>
+            <p class="subtitle">连接安卓手机或平板，8 维度只读体检 + Treemap 空间透视 + AI 安全托管清理</p>
+          </div>
+        </div>
+        <div class="topbar-controls">
+          <span id="envIpBadge" class="badge badge-ai">正在检测本机 IP...</span>
+          <span id="envAiBadge" class="badge badge-l1">AI 引擎检测中...</span>
+          <span id="envAdbBadge" class="badge badge-l1">ADB 就绪</span>
+          <button id="btnOpenAiSetup" class="btn btn-ghost">⚙️ AI 接入与向导</button>
+        </div>
+      </header>
+
+      <section class="card home-section">
+        <div class="card-head">
+          <h2>1. 已连接设备</h2>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <label style="font-size:13px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input id="chkAutoAi" type="checkbox" checked />
+              扫描后自动调用 AI 深度辨认
+            </label>
+            <button id="btnRefreshDevices" class="btn btn-ghost">🔄 刷新设备列表</button>
+          </div>
+        </div>
+        <div id="homeScanBanner" class="alert alert-info hidden"></div>
+        <div id="connectedDeviceList" class="device-grid">
+          <div class="empty-box">正在检测已连接的手机与平板...</div>
+        </div>
+      </section>
+
+      <section class="connect-grid home-section">
+        <div class="card">
+          <div class="card-head">
+            <h2>2A. USB 数据线连接（推荐 · 最稳最快）</h2>
+          </div>
+          <ol class="guide-steps">
+            <li>在手机/平板打开 <b>设置 → 关于手机/平板</b>，连续点击 <b>版本号</b> 7 次开启“开发者选项”。</li>
+            <li>进入 <b>系统与更新 / 更多设置 → 开发者选项</b>，打开 <b>USB 调试</b>。</li>
+            <li>用数据线连上电脑，在设备弹出的提示框中点击 <b>允许 USB 调试</b>。</li>
+          </ol>
+          <button id="btnDetectUsb" class="btn btn-primary">检测已插入的 USB 设备</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>2B. Wi-Fi 无线调试连接（Android 11+ 免插线）</h2>
+          </div>
+          <p class="muted" style="margin:0 0 10px;">
+            请确保设备与电脑连接同一 Wi-Fi，并<b>暂时关闭设备上的 VPN/代理</b>，然后在开发者选项中打开 <b>无线调试</b>。
+          </p>
+
+          <div class="wifi-block">
+            <div class="wifi-label">步骤 1：首次使用需配对（点击“使用配对码配对”）</div>
+            <div class="wifi-row">
+              <input id="pairHostInput" type="text" placeholder="配对 IP:端口（如 192.168.1.100:37123）" />
+              <input id="pairCodeInput" type="text" placeholder="6位配对码" style="max-width:120px;" />
+              <button id="btnWifiPair" class="btn btn-ghost">配对</button>
+            </div>
+          </div>
+
+          <div class="wifi-block">
+            <div class="wifi-label">步骤 2：填写“无线调试”主页面上方的 IP 地址和端口</div>
+            <div class="wifi-row">
+              <input id="connHostInput" type="text" placeholder="连接 IP:端口（如 192.168.1.100:41067）" />
+              <button id="btnWifiConnect" class="btn btn-primary">连接设备</button>
+            </div>
+          </div>
+          <div id="wifiFeedback" class="alert hidden"></div>
+        </div>
+      </section>
+
+      <section class="card home-section">
+        <div class="card-head">
+          <h2>3. 历史体检报告（按需回看）</h2>
+          <span class="muted">仅保存在本地电脑 reports/ 目录</span>
+        </div>
+        <div id="historyReportList" class="history-list">
+          <div class="muted">暂无历史体检报告</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: REPORT & CLEANUP WORKBENCH ==================== -->
+    <div id="reportView" class="hidden">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btnBackHome" class="btn btn-ghost">← 返回主界面 / 连接其他设备</button>
+          <div style="margin-top:8px;">
+            <h1>ADB 存储体检与清理审批台</h1>
+            <p id="deviceSubtitle" class="subtitle">正在加载设备体检报告...</p>
+          </div>
+        </div>
+        <div class="topbar-controls">
+          <select id="deviceSelect" class="device-select" title="切换已连接的手机或平板"></select>
+          <button id="btnRescan" class="btn btn-ghost">🔄 重新扫描</button>
+          <span id="dryRunBadge" class="badge badge-warn hidden">演练模式 (Dry-Run)</span>
+          <span id="aiBadge" class="badge badge-ai hidden">AI 已辨认注释</span>
+        </div>
+      </header>
+
+    <section class="overview-grid">
+      <div class="card storage-card">
+        <div class="card-head">
+          <h2>存储空间总览</h2>
+          <span id="storagePercent" class="mono strong">--%</span>
+        </div>
+        <div class="progress-track">
+          <div id="storageBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="storage-metrics">
+          <div><span class="label">总容量</span><strong id="mTotal">--</strong></div>
+          <div><span class="label">已使用</span><strong id="mUsed">--</strong></div>
+          <div><span class="label">剩余可用</span><strong id="mAvail">--</strong></div>
+        </div>
+        <div id="multiUserAlert" class="alert alert-warn hidden"></div>
+      </div>
+
+      <div class="card ai-card">
+        <div class="card-head">
+          <h2>AI 诊断摘要</h2>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="scanTime" class="muted">--</span>
+            <select id="aiProviderSelect" class="device-select" style="padding:3px 7px;font-size:12px;max-width:165px;" title="选择用于自动深度辨认的本地 AI 引擎">
+              <option value="auto">自动选择 AI 引擎</option>
+            </select>
+            <button id="btnRunAiDiagnose" class="btn btn-primary" style="padding:4px 10px;font-size:12px;">🤖 AI 自动深度辨认</button>
+            <button id="btnCopyAiPrompt" class="btn btn-ghost" style="padding:4px 8px;font-size:12px;" title="复制给当前聊天窗口的 AI">📋 复制</button>
+          </div>
+        </div>
+        <div id="aiProgressBanner" class="alert alert-info hidden" style="margin:0 0 10px;"></div>
+        <p id="aiSummaryText" class="ai-summary">正在读取诊断摘要...</p>
+        <div id="topDirsWrap" class="top-dirs"></div>
+      </div>
+    </section>
+
+    <section id="autopilotCard" class="card autopilot-card hidden">
+      <div class="card-head">
+        <h2>🤖 AI 托管清理方案（需你审批确认后才执行）</h2>
+        <span id="autopilotStatsBadge" class="badge badge-ai">--</span>
+      </div>
+      <p id="autopilotIntro" class="muted" style="margin:0 0 10px;"></p>
+      <div id="autopilotList" class="autopilot-list"></div>
+      <div class="autopilot-actions">
+        <button id="btnAutopilotRun" class="btn btn-primary">✅ 批准 AI 托管方案并执行清理</button>
+        <button id="btnAutopilotFill" class="btn btn-ghost">👀 仅按 AI 方案预填勾选（我自己微调）</button>
+      </div>
+    </section>
+
+    <section class="card viz-card">
+      <div class="viz-head">
+        <div>
+          <h2>全盘空间可视化地图 (Treemap)</h2>
+          <p id="vizHint" class="muted">方块面积严格按空间占比绘制 · 点击应用方块可定位下方项，切到文件夹视图可逐层下钻</p>
+        </div>
+        <div class="viz-switch" id="vizSwitch">
+          <button class="tab active" data-mode="apps">按应用全景</button>
+          <button class="tab" data-mode="dirs">按文件夹下钻 (/sdcard)</button>
+        </div>
+      </div>
+
+      <div class="stacked-wrap">
+        <div id="stackedBar" class="stacked-bar"></div>
+        <div id="stackedLegend" class="stacked-legend"></div>
+      </div>
+
+      <div id="breadcrumbBar" class="breadcrumb-bar hidden"></div>
+      <div id="tmActionBar" class="tm-action-bar hidden"></div>
+      <div id="treemapWrap" class="treemap-wrap">
+        <div id="treemapCanvas" class="treemap-canvas"></div>
+        <div id="treemapTooltip" class="treemap-tooltip hidden"></div>
+      </div>
+    </section>
+
+    <section class="toolbar card">
+      <div class="tabs" id="riskTabs">
+        <button class="tab active" data-filter="ALL">全部 <span id="cntAll">0</span></button>
+        <button class="tab tab-l1" data-filter="L1">L1 安全可删 <span id="cntL1">0</span></button>
+        <button class="tab tab-l2" data-filter="L2">L2 需确认 <span id="cntL2">0</span></button>
+        <button class="tab tab-l3" data-filter="L3">L3 只读警示 <span id="cntL3">0</span></button>
+      </div>
+      <div class="toolbar-actions">
+        <input id="searchInput" type="search" placeholder="搜索路径、应用名或说明..." />
+        <button id="btnSelectL1" class="btn btn-green">一键全选 L1</button>
+        <button id="btnResetAll" class="btn btn-ghost">全部重置为保留</button>
+      </div>
+    </section>
+
+    <main id="itemList" class="item-list"></main>
+
+    <section id="resultPanel" class="card result-panel hidden">
+      <div class="card-head">
+        <h2>清理执行进度与结果</h2>
+        <span id="jobPhaseBadge" class="badge">--</span>
+      </div>
+      <div class="progress-track">
+        <div id="jobProgressBar" class="progress-fill progress-green" style="width: 0%"></div>
+      </div>
+      <p id="jobCurrentText" class="muted mono"></p>
+      <div id="jobSummary" class="job-summary hidden"></div>
+      <ul id="jobResultList" class="job-result-list"></ul>
+    </section>
+    </div> <!-- /#reportView -->
+  </div>
+
+  <footer id="stickyFooter" class="sticky-footer hidden">
+    <div class="footer-inner">
+      <div class="footer-stats">
+        <span>已选清理：<strong id="selCount">0</strong> 项</span>
+        <span>直接删除：<strong id="selDeleteCount">0</strong> 项</span>
+        <span>先备份再删：<strong id="selBackupCount">0</strong> 项</span>
+        <span>预计可释放：<strong id="selSize" class="highlight">0 B</strong></span>
+      </div>
+      <button id="btnExecute" class="btn btn-primary" disabled>确认执行清理</button>
+    </div>
+  </footer>
+
+  <div id="aiSetupModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="card-head">
+        <h3>⚙️ AI 接入配置与使用向导（可选项）</h3>
+        <button id="btnCloseAiSetup" class="btn btn-ghost" style="padding:4px 10px;">✕</button>
+      </div>
+      <p class="muted" style="margin:0 0 12px;">
+        <b>没有 AI 也能完整使用：</b>内置国产 App 规则库、Treemap 可视化、备份并删除和 L3 禁区护栏 100% 本地离线生效。接入 AI 后可额外自动辨认冷门包名并生成【AI 托管清理方案】。
+      </p>
+
+      <div class="setup-section">
+        <label style="font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input id="cfgAiEnabled" type="checkbox" checked />
+          启用 AI 辅助诊断与托管方案（关闭即为纯本地无 AI 模式）
+        </label>
+      </div>
+
+      <div class="setup-section">
+        <div class="setup-title">方式 1：本机 Agent CLI（免 API Key，复用已登录账号）</div>
+        <div id="cliCatalogList" class="cli-catalog-list"></div>
+      </div>
+
+      <div class="setup-section">
+        <div class="setup-title">方式 2：填写 API Key / 本地 Ollama（无 CLI 用户推荐）</div>
+        <div class="preset-row">
+          <span class="muted">快捷预设：</span>
+          <button type="button" class="btn btn-ghost btn-xs" data-preset="deepseek">DeepSeek</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-preset="openai">OpenAI</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-preset="ollama">本地 Ollama (免 Key)</button>
+        </div>
+        <div class="form-grid">
+          <input id="cfgBaseUrl" type="text" placeholder="Base URL（如 https://api.deepseek.com/v1）" />
+          <input id="cfgModel" type="text" placeholder="模型名（如 deepseek-chat / gpt-4o-mini）" />
+          <input id="cfgApiKey" type="password" placeholder="API Key（仅保存在本机 config.json，绝不上传 Git）" />
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button id="btnSaveAiConfig" class="btn btn-primary">保存配置</button>
+          <button id="btnTestApiConfig" class="btn btn-ghost">测试 API 连通性</button>
+        </div>
+      </div>
+
+      <div id="aiSetupFeedback" class="alert hidden" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>二次确认清理计划</h3>
+      <p id="confirmDesc"></p>
+      <ul class="confirm-notes">
+        <li>L3 个人核心目录受后端硬编码黑名单保护，任何情况下均不会被删除。</li>
+        <li>选择“先备份再删”的项目会先拉取至电脑 <code>backups/</code> 并校验成功后再删除设备端文件。</li>
+      </ul>
+      <div class="modal-actions">
+        <button id="btnCancelModal" class="btn btn-ghost">取消</button>
+        <button id="btnConfirmModal" class="btn btn-danger">确认并开始执行</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Runtime artifacts & private user data (NEVER commit)
+reports/
+backups/
+bin/
+config.json
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
