@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ADB Storage Cleaner · 可视化清理审批台</title>
+  <title>TidyDroid · 安卓 ADB 存储透视与安全清理</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -12,15 +13,9 @@
     <div id="homeView">
       <header class="topbar">
         <div class="brand-row">
-          <div class="brand-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="5" y="2" width="14" height="20" rx="2.5"></rect>
-              <path d="M9 17h6"></path>
-              <path d="M9 7l2 2 4-4"></path>
-            </svg>
-          </div>
+          <img src="/logo.png" alt="TidyDroid" class="brand-avatar" />
           <div>
-            <h1>ADB 存储清理工具 · 设备中心</h1>
+            <h1>TidyDroid · 设备中心</h1>
             <p class="subtitle">连接安卓手机或平板，8 维度只读体检 + Treemap 空间透视 + AI 安全托管清理</p>
           </div>
         </div>
@@ -106,9 +101,12 @@
       <header class="topbar">
         <div class="topbar-left">
           <button id="btnBackHome" class="btn btn-ghost">← 返回主界面 / 连接其他设备</button>
-          <div style="margin-top:8px;">
-            <h1>ADB 存储体检与清理审批台</h1>
-            <p id="deviceSubtitle" class="subtitle">正在加载设备体检报告...</p>
+          <div class="brand-row" style="margin-top:8px;">
+            <img src="/logo.png" alt="TidyDroid" class="brand-avatar" style="width:38px;height:38px;" />
+            <div>
+              <h1>TidyDroid · 存储体检与清理审批台</h1>
+              <p id="deviceSubtitle" class="subtitle">正在加载设备体检报告...</p>
+            </div>
           </div>
         </div>
         <div class="topbar-controls">

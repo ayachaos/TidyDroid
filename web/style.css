@@ -86,6 +86,16 @@ body {
   box-shadow: 0 4px 14px rgba(45, 212, 191, 0.35);
 }
 
+.brand-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid rgba(153, 246, 228, 0.55);
+  box-shadow: 0 4px 14px rgba(15, 47, 46, 0.35);
+}
+
 .topbar h1 {
   margin: 0 0 2px;
   font-size: 20px;
